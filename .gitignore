@@ -1,0 +1,9 @@
+.cloud/
+.venv/
+.env
+__pycache__/
+*.pyc
+*.log
+*.safetensors
+assets/
+output/

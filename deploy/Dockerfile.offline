@@ -1,0 +1,15 @@
+# Context contains the clean agent/ and assets/ directories.
+ARG QY_BASE_IMAGE
+FROM ${QY_BASE_IMAGE}
+USER root
+RUN mkdir -p /opt/qiyuan/agent /opt/qiyuan/assets /home/qiyuan && chown -R 10001:10001 /opt/qiyuan /home/qiyuan
+WORKDIR /opt/qiyuan/agent
+ENV HOME=/home/qiyuan PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    QY_OFFLINE=1 QY_ASSETS=/opt/qiyuan/assets
+COPY --chown=10001:10001 agent/*.py agent/*.sh agent/requirements.txt agent/SHA256SUMS ./
+COPY --chown=10001:10001 agent/deploy/ ./deploy/
+COPY --chown=10001:10001 assets/ /opt/qiyuan/assets/
+USER 10001:10001
+RUN (cd "$QY_ASSETS" && sha256sum --quiet -c SHA256SUMS) && ./install.sh --snapshot
+ENV QY_ISOLATED=1 QY_MODEL_PATH=/models/Qwen3.8-27B QY_MODEL_ID=Qwen3.8-27B HF_HUB_OFFLINE=1
+CMD ["./start_model.sh"]
