@@ -12,12 +12,12 @@ import sys
 import time
 import urllib.request
 
-LOCK = Path(__file__).with_name('qwen38.lock.json')
+LOCK = Path(__file__).with_name('qwen35.lock.json')
 INFO = json.loads(LOCK.read_text('utf8'))
-MS_REVISION = '6e218df9c23850fe143662112737b1fcb62ee880'
+MS_REVISION = '9d78f631aa062786c0b6d7891ee5985cd7f4f0c4'
 BASE = {
     'huggingface': INFO['source']+'/resolve/'+INFO['revision']+'/',
-    'modelscope': 'https://modelscope.cn/models/Qwen/Qwen3.8-27B/resolve/'+MS_REVISION+'/',
+    'modelscope': 'https://modelscope.cn/models/Qwen/Qwen3.5-27B/resolve/'+MS_REVISION+'/',
 }
 
 

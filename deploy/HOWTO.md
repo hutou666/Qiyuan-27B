@@ -2,11 +2,13 @@
 
 兰得动手 · 兰州大学 · 2026 秋季启元人工智能大赛 · 智能体赛道赛题一
 
-本系统使用 InfiniLM 的 C++ 后端和指定的 Qwen3.8-27B BF16 权重。部署时只需准备一次环境和模型。后续每题由同一入口接收独立的代码仓库、UTF-8 任务描述和输出目录。
+本版依据[赛题一正文](https://gxtctab8no8.feishu.cn/wiki/FyuWwTtz8iwE8CkszTQcV7KNnkf)与[官方 FAQ 第 18 问](https://gxtctab8no8.feishu.cn/docx/ZIMSd9kueoUJdzxfGKkcXwGrntb#DjpmdqNNZoK6tvxPoD5cV2uRnih)配置模型。历史实验使用不同模型，成绩单独保存。
+
+本系统使用 InfiniLM 的 C++ 后端和指定的 Qwen3.5-27B BF16 权重。部署时只需准备一次环境和模型。后续每题由同一入口接收独立的代码仓库、UTF-8 任务描述和输出目录。
 
 ## 一、准备运行目录
 
-实测基础环境为 Linux x86_64、Ubuntu 24.04.1、Python 3.12.3、PyTorch `2.6.0a0+ecf3bae40a.nv25.01`、CUDA 12.8、C++11 ABI 1，驱动 610.43.02。同机两张 RTX 5090，各 32 GB。快照包含应用层编译产物及锁定依赖，基础镜像须提供匹配的 PyTorch、CUDA 运行库、Python venv 和 Bash。显存接近上限，两卡应无其他占用。单卡 32 GB 不足以载入此版本的全部权重。
+此前联调的基础环境为 Linux x86_64、Ubuntu 24.04.1、Python 3.12.3、PyTorch `2.6.0a0+ecf3bae40a.nv25.01`、CUDA 12.8、C++11 ABI 1，驱动 610.43.02。同机两张 RTX 5090，各 32 GB。快照包含应用层编译产物及锁定依赖，基础镜像须提供匹配的 PyTorch、CUDA 运行库、Python venv 和 Bash。显存接近上限，两卡应无其他占用。单卡 32 GB 不足以载入此版本的全部权重。
 
 在交付目录运行以下命令。`work` 应为空目录。打包文件已保留 Linux 执行位，请直接在 Linux 解包。
 
@@ -30,21 +32,21 @@ export QY_OFFLINE=1
 
 ## 二、准备指定模型
 
-[Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) 的固定版本为 `37561816e66b5b9153b1b64c10968c18c1e6f4a0`。`deploy/qwen38.lock.json` 记录 18 个 safetensors 分片和 10 个配套文件的大小及 SHA-256。权重单独挂载或在构建阶段下载，运行时无需访问外网。
+[Qwen/Qwen3.5-27B](https://huggingface.co/Qwen/Qwen3.5-27B/tree/81a287ca484a5e71148f5beb7f367bb5286d70f9) 的固定版本为 `81a287ca484a5e71148f5beb7f367bb5286d70f9`。`deploy/qwen35.lock.json` 记录 11 个 safetensors 分片和 10 个配套文件的大小及 SHA-256。权重单独挂载或在构建阶段下载，运行时无需访问外网。
 
-已有完整目录时，将 `QY_MODEL_PATH` 指向该目录。为匹配服务返回的模型名，目录最后一级使用 `Qwen3.8-27B`。下例中的绝对路径按评测机的挂载设置替换。
+已有完整目录时，将 `QY_MODEL_PATH` 指向该目录。为匹配服务返回的模型名，目录最后一级使用 `Qwen3.5-27B`。下例中的绝对路径按评测机的挂载设置替换。
 
 ```bash
-export QY_MODEL_PATH=/models/Qwen3.8-27B
+export QY_MODEL_PATH=/models/Qwen3.5-27B
 python3 deploy/weights.py "$QY_MODEL_PATH" --source local
 ```
 
 共享盘目录额外带说明文件或模板不同的情况下，可在独立的空目录建立只读源的文件视图。只复制已锁定的模板和分词器配置，其余文件按清单校验并链接到共享权重。整个运行期保留源挂载。
 
 ```bash
-export QY_MODEL_PATH="$PWD/.cloud/weights/Qwen3.8-27B"
+export QY_MODEL_PATH="$PWD/.cloud/weights/Qwen3.5-27B"
 python3 deploy/weights.py "$QY_MODEL_PATH" \
-    --mount /models/shared/Qwen3.8-27B --metadata-dir "$QY_ASSETS/metadata"
+    --mount /models/shared/Qwen3.5-27B --metadata-dir "$QY_ASSETS/metadata"
 ```
 
 如无本地权重，可在允许联网的准备机上对空目录执行 `python3 deploy/weights.py "$QY_MODEL_PATH" --source huggingface`。也可将来源改成 `modelscope`。两种来源使用同一份校验清单。挂载、已有目录、网络下载三种方式任选一种。来源或摘要不符会终止启动。
@@ -57,7 +59,7 @@ python3 deploy/weights.py "$QY_MODEL_PATH" \
 set -e
 export CUDA_VISIBLE_DEVICES=0,1
 export QY_TP=2 QY_PORT=8000 QY_HOST=127.0.0.1
-export QY_MODEL_ID=Qwen3.8-27B
+export QY_MODEL_ID=Qwen3.5-27B
 export QY_CONTEXT=8192 QY_NEW_TOKENS=1536 QY_THINKING=off
 export QY_ISOLATED=1
 ./start_model.sh > .cloud/model.log 2>&1 &

@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-MODEL = 'Qwen3.8-27B'
+MODEL = 'Qwen3.5-27B'
 TRUNCATED = {'length', 'max_tokens', 'max_new_tokens'}
 
 
